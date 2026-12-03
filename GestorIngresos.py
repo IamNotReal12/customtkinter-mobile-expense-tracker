@@ -1,27 +1,24 @@
 import customtkinter as kc
 from time import strftime
 import logging
-import json
 import os
 
+from database import BaseDatos
+
 carpeta = "dt"
-ArchivoJson = "Dtb.json"
-RutaCarpeta = os.path.join(carpeta, ArchivoJson)
+os.makedirs(carpeta, exist_ok=True)
 
-if not os.path.exists(carpeta):
-    os.mkdir(carpeta)
+db = BaseDatos(os.path.join(carpeta, "gestor.db"))
+db.migrar_json(os.path.join(carpeta, "Dtb.json"))
 
-Mis_Ejercicios = {}
-
-if os.path.exists(carpeta):
-    try:
-        if os.path.exists(RutaCarpeta):
-            with open(RutaCarpeta, "r", encoding="utf-8") as archivo:
-                Mis_Ejercicios = json.load(archivo)
-    except json.JSONDecodeError:
-        Mis_Ejercicios = {}
-        with open(RutaCarpeta, "w", encoding="utf-8") as archivo:
-            json.dump(Mis_Ejercicios, archivo)
+CATEGORIAS = {
+    1: "Configuración",
+    2: "Chats/Mensajes",
+    3: "Llamadas",
+    4: "Navegación Web",
+    5: "Música",
+    6: "Otros",
+}
 
 logging.basicConfig(
     filename="console.log",
@@ -115,13 +112,10 @@ class VentanaSecundaria(kc.CTkToplevel):
             
             if DineroSuma <=0:
                 return
-            self.GestorKC.DineroInicial += DineroSuma
+            db.registrar(CATEGORIAS[self.GestorKC.Referencia], DineroSuma)
+            self.GestorKC.DineroInicial = db.saldo()
             self.GestorKC.LabelDinero.configure(text=f"${self.GestorKC.DineroInicial}")
-            
-            Mis_Ejercicios["DineroInicial"] = self.GestorKC.DineroInicial
-            with open(RutaCarpeta, "w", encoding="utf-8") as archivo:
-                json.dump(Mis_Ejercicios, archivo)
-                
+
             logging.info("Dinero depositado correctamente.")
             self.destroy()
         except ValueError:
@@ -133,7 +127,7 @@ class GestorI(kc.CTk):
     def __init__(self):
         super().__init__()
         self.ventana_abierta = None
-        self.DineroInicial = Mis_Ejercicios.get("DineroInicial", 0)
+        self.DineroInicial = db.saldo()
         self.Referencia = 0
         self.title("GestorI - Mobile UI")
         self.configure(fg_color="#0F172A")
