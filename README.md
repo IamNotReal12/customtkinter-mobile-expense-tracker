@@ -1,32 +1,49 @@
-# customtkinter-mobile-expense-tracker
-<h1 align="center">📱 CustomTkinter Mobile Expense Tracker</h1>
+# 📱 Gestor de ingresos con interfaz móvil
 
-<p align="center">
-  Simulador de interfaz móvil minimalista desarrollado en Python para la gestión de presupuestos y registros financieros con CustomTkinter.
-</p>
+Aplicación de escritorio en Python y CustomTkinter que simula un celular para registrar ingresos de dinero por categoría.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
-  <img src="https://img.shields.io/badge/CustomTkinter-GUI-blue?style=for-the-badge" alt="CustomTkinter"/>
-  <img src="https://img.shields.io/badge/JSON-Persistence-orange?style=for-the-badge&logo=json&logoColor=white" alt="JSON"/>
-  <img src="https://img.shields.io/badge/Logging-System-green?style=for-the-badge" alt="Logging"/>
-</p>
+## Características
 
----
+- Interfaz tipo móvil con reloj en tiempo real.
+- Seis categorías de ingreso.
+- Cada ingreso se guarda en SQLite con categoría y fecha.
+- Registro de eventos con `logging`.
+- Importa el saldo de la versión anterior (`dt/Dtb.json`).
 
-## 🚀 Características
+## Instalación
 
-- 📱 **Diseño Estilo Móvil:** Contenedor central simulando la interfaz de un dispositivo con barra de estado dinámica y reloj en tiempo real.
-- 💾 **Persistencia de Datos:** Almacenamiento local automático de saldos utilizando archivos JSON (`dt/Dtb.json`).
-- 📝 **Sistema de Logs:** Registro detallado de acciones y estados de la aplicación mediante la librería estándar `logging`.
-- 🔀 **Ventanas Dinámicas:** Interfaz modular que adapta sus títulos y comportamientos según la categoría seleccionada (Configuración, Mensajes, Llamadas, Navegación, Música, etc.).
+```bash
+git clone https://github.com/IamNotReal12/customtkinter-mobile-expense-tracker.git
+cd customtkinter-mobile-expense-tracker
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+```
 
----
+## Ejecución
 
-## 🛠️ Requisitos e Instalación
+```bash
+python GestorIngresos.py
+```
 
-1. **Clonar el repositorio:**
-   ```bash
-   git clone [https://github.com/IamNotReal12/customtkinter-mobile-expense-tracker.git](https://github.com/IamNotReal12/customtkinter-mobile-expense-tracker.git)
-2.pip install customtkinter
-3.python GestorIngresos.py
+## Base de datos
+
+Se crea automáticamente en `dt/gestor.db`. Para ver cuánto hay por categoría:
+
+```sql
+SELECT categoria, SUM(monto) AS total
+FROM movimientos
+GROUP BY categoria
+ORDER BY total DESC;
+```
+
+## Pruebas
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+## Licencia
+
+[MIT](LICENSE)
